@@ -14,7 +14,7 @@ jobs:
       - name: install the release from PyPI
         run: |
           v=$(uv version --short)
-          for i in 1 2 3 4 5; do uvx --from "mpc-cli==$v" mpc catalog land cover && exit 0; sleep 30; done
+          for i in 1 2 3 4 5; do uvx --from "overhead==$v" overhead catalog land cover && exit 0; sleep 30; done
           exit 1
       - name: read live pixels with it
-        run: uvx --from "mpc-cli==$(uv version --short)" mpc read sentinel-2-l2a --location 34.39767,0.48864 --expr "(B08-B04)/(B08+B04)" --dates 2023-05-16
+        run: uvx --from "overhead==$(uv version --short)" overhead read sentinel-2-l2a --location 34.39767,0.48864 --expr "(B08-B04)/(B08+B04)" --dates 2023-05-16

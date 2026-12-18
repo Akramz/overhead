@@ -1,14 +1,14 @@
 {
-  "name": "mpc",
-  "displayName": "mpc",
-  "version": "0.1.0",
+  "name": "overhead",
+  "displayName": "overhead",
+  "version": "0.2.0",
   "description": "Read Planetary Computer satellite imagery and maps at a place, at native resolution: values over time, images, indices, land cover and elevation. Unofficial.",
   "author": {
     "name": "Akram Zaytar",
     "url": "https://github.com/Akramz"
   },
-  "homepage": "https://github.com/Akramz/mpc",
-  "repository": "https://github.com/Akramz/mpc",
+  "homepage": "https://github.com/Akramz/overhead",
+  "repository": "https://github.com/Akramz/overhead",
   "license": "MIT",
   "keywords": [
     "satellite",

@@ -1,4 +1,4 @@
-"""Units the catalog does not state, by collection: one place for the reads and `mpc info`."""
+"""Units the catalog does not state, by collection: one place for the reads and `overhead info`."""
 
 from __future__ import annotations
 
@@ -10,7 +10,8 @@ S2_BANDS = re.compile(r"B\d\d|B8A")
 S2_SCALE, S2_OFFSET, S2_BASELINE = 1e-4, -0.1, "04.00"
 NOTES = {
     "sentinel-2-l2a": (
-        "every asset: nodata 0 (COGs since 2026-04-17 carry no nodata tag, MPC #513); "
+        "every asset: nodata 0 (COGs since 2026-04-17 carry no nodata tag, "
+        "Planetary Computer #513); "
         f"B01-B12, B8A: reflectance = DN x {S2_SCALE:g}, {S2_OFFSET:+g} from processing "
         f"baseline {S2_BASELINE}"
     ),

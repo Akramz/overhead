@@ -1,4 +1,4 @@
-"""`mpc`: catalog, info, search, navigate, read, store and install-skill."""
+"""`overhead`: catalog, info, search, navigate, read, store and install-skill."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from pathlib import Path
 
 import httpx
 
-from mpc import catalog, store
-from mpc.http import STATS, root
-from mpc.units import NOTES
+from overhead import catalog, store
+from overhead.http import STATS, root
+from overhead.units import NOTES
 
 AGENTS = ("~/.claude", "~/.copilot", "~/.codex")
 STORE_WARN_BYTES = 10 * 2**30
@@ -78,7 +78,7 @@ def cmd_info(a) -> None:
     print(c["about"])
     print(f"time {catalog.years(c)} · license {c['license']}")
     if not c["readable"]:
-        print("not readable by mpc: no COG assets")
+        print("not readable by overhead: no COG assets")
         return
     w = max(len(n) for n in c["assets"])
     print(f"\n{'asset':<{w}}  {'res':>6}  {'dtype':<8}  units / about")
@@ -96,7 +96,7 @@ def cmd_info(a) -> None:
         for v, label in (x.get("classes") or {}).items():
             print(f"{'':<{w}}            {v:>4} {label}")
     if c["id"] in NOTES:
-        print(f"\nmpc applies: {NOTES[c['id']]}")
+        print(f"\noverhead applies: {NOTES[c['id']]}")
     if c["presets"]:
         print("\npresets (use as --expr):")
         for k, v in c["presets"].items():
@@ -115,7 +115,7 @@ def aligned(rows: list[list[str]]) -> str:
 
 
 def cmd_search(a) -> None:
-    from mpc import stac
+    from overhead import stac
 
     lon, lat = a.location
     found = stac.scenes(catalog.get(a.collection)["id"], lon, lat, a.period)
@@ -146,7 +146,7 @@ def cmd_search(a) -> None:
 def cmd_navigate(a) -> None:
     from dataclasses import replace
 
-    from mpc import nav
+    from overhead import nav
 
     exprs = tuple(a.expr or ())
     if a.view:
@@ -159,7 +159,7 @@ def cmd_navigate(a) -> None:
     else:
         raise ValueError(
             "give <collection> --location LON,LAT --date YYYY-MM-DD for a new view "
-            "(mpc search lists the dates), or --view ID"
+            "(overhead search lists the dates), or --view ID"
         )
     if a.path is not None:
         v = replace(v, path=nav.parse(a.path))
@@ -174,16 +174,16 @@ def cmd_navigate(a) -> None:
 
 
 def cmd_read(a) -> None:
-    from mpc.reader import Read, caption, crs_name, length, records, run, table
+    from overhead.reader import Read, caption, crs_name, length, records, run, table
 
     exprs = tuple(a.expr)
     spot = None
     if a.at:
-        from mpc import nav
+        from overhead import nav
 
         if not a.view:
             raise ValueError(
-                "--at X,Y is a spot in a view: give --view ID (mpc navigate prints it)"
+                "--at X,Y is a spot in a view: give --view ID (overhead navigate prints it)"
             )
         v = nav.load(a.view)
         lon, lat = nav.lonlat(v, *a.at)
@@ -244,7 +244,7 @@ def cmd_store(a) -> None:
             print(f"{k:>2}  {coll:<20} {region:<28} {period:<23} {nb:>6}  {size(b)}")
         print(f"{root() / 'store'} · {size(store.total_bytes())} · {store.n_points()} points")
     else:
-        from mpc import stac
+        from overhead import stac
 
         period = tuple(d.isoformat() for d in stac.span(a.period)) if a.period else None
         f = dict(collection=a.collection, bbox=a.bbox, item=a.item, period=period)
@@ -262,9 +262,9 @@ def cmd_install_skill(a) -> None:
         home = Path(agent).expanduser()
         if not home.is_dir():
             continue
-        dst = home / "skills" / "mpc"
+        dst = home / "skills" / "overhead"
         if dst.exists() and not dst.is_symlink():
-            print(f"skip {dst}: a folder that mpc did not make")
+            print(f"skip {dst}: a folder that overhead did not make")
             continue
         if not a.dry_run:
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -278,7 +278,7 @@ def cmd_install_skill(a) -> None:
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="mpc", description="Read the Microsoft Planetary Computer.")
+    p = argparse.ArgumentParser(prog="overhead", description="Read the Planetary Computer.")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     c = sub.add_parser("catalog", help="find collections by words")
@@ -301,7 +301,9 @@ def parser() -> argparse.ArgumentParser:
     n = sub.add_parser("navigate", help="cheap views of one scene, from its COG overviews")
     n.add_argument("collection", nargs="?", help="with --location and --date: a new view")
     n.add_argument("--location", type=location, metavar="LON,LAT")
-    n.add_argument("--date", metavar="YYYY-MM-DD", help="the scene's date, as mpc search lists it")
+    n.add_argument(
+        "--date", metavar="YYYY-MM-DD", help="the scene's date, as overhead search lists it"
+    )
     n.add_argument("--view", metavar="ID", help="a view navigate printed")
     n.add_argument(
         "--path", metavar="2/4/1", help='quadrant digits from the whole scene; "" is all of it'
@@ -349,7 +351,9 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--dry-run", action="store_true")
     s.set_defaults(fn=cmd_store)
 
-    k = sub.add_parser("install-skill", help="link the mpc skill for Claude, Copilot and Codex")
+    k = sub.add_parser(
+        "install-skill", help="link the overhead skill for Claude, Copilot and Codex"
+    )
     k.add_argument("--dry-run", action="store_true")
     k.set_defaults(fn=cmd_install_skill)
     return p
@@ -378,13 +382,13 @@ def main(argv: list[str] | None = None) -> None:
     if a.cmd in ("read", "navigate"):
         sys.stdout.flush()
         print(
-            f"mpc: {STATS['requests']} requests · store: {STATS['hits']} hits · "
+            f"overhead: {STATS['requests']} requests · store: {STATS['hits']} hits · "
             f"{time.time() - t:.1f} s",
             file=sys.stderr,
         )
         if (held := store.total_bytes()) > STORE_WARN_BYTES:
             print(
-                f"mpc: the store holds {size(held)}; mpc store du shows what uses it",
+                f"overhead: the store holds {size(held)}; overhead store du shows what uses it",
                 file=sys.stderr,
             )
 

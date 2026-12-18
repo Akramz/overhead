@@ -21,10 +21,10 @@ from rasterio.warp import transform as warp
 from rasterio.windows import Window
 from rasterio.windows import transform as window_transform
 
-from mpc import catalog, sheet, stac, store
-from mpc import expr as ex
-from mpc.http import API, count, fetch, root, write_atomic
-from mpc.units import physical
+from overhead import catalog, sheet, stac, store
+from overhead import expr as ex
+from overhead.http import API, count, fetch, root, write_atomic
+from overhead.units import physical
 
 MAX_VIEW_PX = 1025  # pixels on a side of a viewed window
 MAX_SAVE_PX = 10001
@@ -161,7 +161,7 @@ def plan(grids: dict, lon, lat, buffer_m, limit, notes) -> dict:
     fk = min(grids, key=lambda k: res_of(grids[k]))
     f, res = grids[fk], res_of(grids[fk])
     if f["transform"][1] or f["transform"][3]:
-        raise ValueError(f"{fk} has a rotated grid; mpc reads north-up grids only")
+        raise ValueError(f"{fk} has a rotated grid; overhead reads north-up grids only")
     xs, ys = warp("EPSG:4326", f["crs"], [lon], [lat])
     r, c = (int(v) for v in rowcol(Affine(*f["transform"]), xs[0], ys[0]))
     # meters per pixel; on a grid in degrees, east-west at the point's latitude
@@ -232,9 +232,9 @@ def native(coll, items, names, lon, lat, buffer_m, limit, notes) -> list[tuple]:
 def check_exprs(coll: dict, exprs) -> list[str]:
     """The asset names `exprs` use; fails on an unreadable collection or an unknown name."""
     if not coll["readable"]:
-        raise ValueError(f"{coll['id']} has no COG assets mpc can read")
+        raise ValueError(f"{coll['id']} has no COG assets overhead can read")
     if not exprs:
-        raise ValueError("give --expr; mpc info lists the assets and color presets")
+        raise ValueError("give --expr; overhead info lists the assets and color presets")
     names = set()
     for e in exprs:
         used = ex.names(e, coll["assets"])

@@ -9,7 +9,7 @@ import math
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, time, timedelta
 
-from mpc.http import HOUR, STAC, cached_json
+from overhead.http import HOUR, STAC, cached_json
 
 CELL = 0.05  # degrees: the search area shared by nearby points
 
@@ -137,13 +137,15 @@ def on(coll, lon, lat, d: date) -> Item:
     """The scene on day `d`: its first acquisition that day."""
     for g in acquisitions(between(coll, lon, lat, d, d)):
         return g[0]
-    raise LookupError(f"no {coll} scene at {lon}, {lat} on {d}; mpc search lists the scenes there")
+    raise LookupError(
+        f"no {coll} scene at {lon}, {lat} on {d}; overhead search lists the scenes there"
+    )
 
 
 def items(coll, lon, lat, dates=(), period=None) -> list[Item]:
     """The scenes a read shows, oldest first, each once."""
     if bool(dates) == bool(period):
-        raise ValueError("give dates or a period (mpc search lists the scenes)")
+        raise ValueError("give dates or a period (overhead search lists the scenes)")
     if period:
         if not (found := scenes(coll, lon, lat, period)):
             raise LookupError(f"no {coll} scene at {lon}, {lat} from {period[0]} to {period[1]}")

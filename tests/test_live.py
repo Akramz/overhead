@@ -1,4 +1,4 @@
-"""Against the live Planetary Computer: `MPC_LIVE=1 uv run pytest tests/test_live.py`."""
+"""Against the live Planetary Computer: `OVERHEAD_LIVE=1 uv run pytest tests/test_live.py`."""
 
 import os
 import time
@@ -9,10 +9,10 @@ import pytest
 from rasterio.warp import transform
 from rasterio.windows import Window
 
-from mpc import cog, nav
-from mpc.reader import Read, run
+from overhead import cog, nav
+from overhead.reader import Read, run
 
-pytestmark = pytest.mark.skipif(not os.environ.get("MPC_LIVE"), reason="set MPC_LIVE=1")
+pytestmark = pytest.mark.skipif(not os.environ.get("OVERHEAD_LIVE"), reason="set OVERHEAD_LIVE=1")
 PLACES = {  # the article's READ demo
     "maize plot": (34.39767, 0.48864),
     "forest": (34.46716, 0.92971),
@@ -67,7 +67,7 @@ def test_values_and_windows_match_plain_rasterio_reads(lon, lat):
 
 
 def test_a_view_is_cheap_and_read_at_reads_the_spot_it_names(tmp_path, monkeypatch):
-    monkeypatch.setenv("MPC_HOME", str(tmp_path))
+    monkeypatch.setenv("OVERHEAD_HOME", str(tmp_path))
     lon, lat = PLACES["maize plot"]
     v = nav.start("sentinel-2-l2a", lon, lat, "2023-05-16", ("B04", "B03", "B02"))
     t = time.time()

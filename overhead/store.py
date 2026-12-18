@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from mpc.http import count, root, write_atomic
+from overhead.http import count, root, write_atomic
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS items (            -- item ids repeat across collections
@@ -58,7 +58,7 @@ def db() -> sqlite3.Connection:
 def pool() -> ThreadPoolExecutor:
     """Block fetches, shared by every window; its tasks never wait on the pool themselves."""
     if not _pool:
-        _pool.append(ThreadPoolExecutor(16, thread_name_prefix="mpc-blocks"))
+        _pool.append(ThreadPoolExecutor(16, thread_name_prefix="overhead-blocks"))
     return _pool[0]
 
 
@@ -85,7 +85,7 @@ def grid(item, asset: str, need: tuple[str, ...] = ()) -> dict:
     """The asset's grid; read again when a stored one lacks a key in `need`."""
     g = cached_grid(item, asset)
     if g is None or any(k not in g for k in need):
-        from mpc import cog
+        from overhead import cog
 
         g = cog.header(item, asset)
         count("requests")
@@ -130,7 +130,7 @@ def block(item, asset: str, g: dict, row: int, col: int) -> np.ndarray:
     if path is not None:
         count("hits")
         return read_block(path)
-    from mpc import cog
+    from overhead import cog
 
     arr = cog.fetch_block(item, asset, g, row, col)
     count("requests")

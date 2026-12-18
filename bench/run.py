@@ -1,4 +1,4 @@
-"""Time a headless Claude agent on saved geospatial tasks, using this checkout's mpc and skill.
+"""Time a headless Claude agent on saved geospatial tasks, using this checkout's overhead and skill.
 
 Each run gets a fresh working folder and an empty store, so runs compare cold to cold. One row
 per run goes to bench/results.jsonl; compare rows across commits to see if a change helps.
@@ -35,18 +35,23 @@ def git(*args: str) -> str:
 
 
 def skill() -> str:
-    body = (REPO / "plugin" / "skills" / "mpc" / "SKILL.md").read_text().split("---", 2)[2].strip()
+    body = (
+        (REPO / "plugin" / "skills" / "overhead" / "SKILL.md")
+        .read_text()
+        .split("---", 2)[2]
+        .strip()
+    )
     assert body, "empty skill text"
     return body
 
 
 def run(task: dict, label: str, jobs: int) -> dict:
-    work = Path(tempfile.mkdtemp(prefix=f"mpc-bench-{task['id']}-"))
-    env = {**os.environ, "MPC_HOME": str(work / "home")}
+    work = Path(tempfile.mkdtemp(prefix=f"overhead-bench-{task['id']}-"))
+    env = {**os.environ, "OVERHEAD_HOME": str(work / "home")}
     env["PATH"] = f"{REPO / '.venv' / 'bin'}:{env['PATH']}"
     cmd = [
         "claude", "-p", task["prompt"], "--append-system-prompt", skill(),
-        "--disallowedTools", "Skill", "--allowedTools", "Bash(mpc *)", "Read",
+        "--disallowedTools", "Skill", "--allowedTools", "Bash(overhead *)", "Read",
         "--output-format", "stream-json", "--verbose",
     ]  # fmt: skip
     t = time.time()
@@ -85,7 +90,7 @@ def run(task: dict, label: str, jobs: int) -> dict:
         "turns": end.get("num_turns"),
         "cost_usd": round(end.get("total_cost_usd") or 0, 3),
         "tool_calls": len(calls),
-        "mpc_calls": sum("mpc " in c for c in calls),
+        "overhead_calls": sum("overhead " in c for c in calls),
         "failed_calls": failed,
         "transcript": str(work / "transcript.jsonl"),
         "answer": answer,

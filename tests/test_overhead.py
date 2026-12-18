@@ -12,11 +12,11 @@ from rasterio.errors import RasterioIOError
 from rasterio.warp import transform
 from rasterio.windows import Window
 
-from mpc import catalog, cli, cog, nav, stac, store
-from mpc import expr as ex
-from mpc import reader as rd
-from mpc.reader import Read, run
-from mpc.units import physical
+from overhead import catalog, cli, cog, nav, stac, store
+from overhead import expr as ex
+from overhead import reader as rd
+from overhead.reader import Read, run
+from overhead.units import physical
 
 
 class Resp:
@@ -127,14 +127,14 @@ def test_period_keeps_one_item_per_acquisition(monkeypatch):
     ]
     fake_search(monkeypatch, docs)
     got = stac.items("fake", LON, LAT, period=("2023-05-01", "2023-05-31"))
-    assert [i.id for i in got] == ["T1_a", "T1_b"]  # as mpc search lists them
+    assert [i.id for i in got] == ["T1_a", "T1_b"]  # as overhead search lists them
 
 
 def test_a_date_takes_only_the_image_on_that_day(monkeypatch):
     days = [("a", "2023-05-16"), ("b", "2023-05-16"), ("c", "2023-05-21"), ("d", "2023-09-01")]
     fake_search(monkeypatch, [item(i, f"{d}T10:0{k}:00Z", {}) for k, (i, d) in enumerate(days)])
     assert [i.id for i in stac.items("fake", LON, LAT, dates=("2023-05-16",))] == ["a"]
-    with pytest.raises(LookupError, match="on 2023-05-15; mpc search"):
+    with pytest.raises(LookupError, match="on 2023-05-15; overhead search"):
         stac.items("fake", LON, LAT, dates=("2023-05-15", "2023-05-21"))
     with pytest.raises(ValueError, match="give dates or a period"):
         stac.items("fake", LON, LAT)  # no date is an error, never the latest
@@ -402,18 +402,20 @@ def test_views_read_overviews_and_read_at_names_its_view(tmp_path, monkeypatch, 
             cli.main(argv)
     err = capsys.readouterr().err
     assert "or --view ID" in err and "give --view ID" in err and "no view '0123456789ab'" in err
-    assert "on 2023-05-17; mpc search" in err
+    assert "on 2023-05-17; overhead search" in err
 
 
 def test_a_large_store_says_so(monkeypatch, capsys):
     monkeypatch.setattr(cli, "STORE_WARN_BYTES", -1)  # an empty store is over the line
     monkeypatch.setattr(cli, "cmd_read", lambda a: None)
     cli.main(["read", "fake", "--location", "0,0", "--expr", "B04", "--dates", "2023-05-16"])
-    assert "mpc store du shows what uses it" in capsys.readouterr().err
+    assert "overhead store du shows what uses it" in capsys.readouterr().err
 
 
 def test_skill_frontmatter_is_strict_yaml():
-    text = (Path(cli.__file__).parent.parent / "plugin" / "skills" / "mpc" / "SKILL.md").read_text()
+    text = (
+        Path(cli.__file__).parent.parent / "plugin" / "skills" / "overhead" / "SKILL.md"
+    ).read_text()
     head = text.split("---")[1].strip().splitlines()
     for line in head:
         key, _, value = line.partition(": ")
@@ -481,4 +483,6 @@ def test_the_plugin_the_package_and_the_skill_name_one_version():
     version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
     plugin = json.loads((root / "plugin" / ".claude-plugin" / "plugin.json").read_text())
     assert plugin["version"] == version
-    assert f"mpc-cli=={version}" in (root / "plugin" / "skills" / "mpc" / "SKILL.md").read_text()
+    assert (
+        f"overhead=={version}" in (root / "plugin" / "skills" / "overhead" / "SKILL.md").read_text()
+    )

@@ -16,7 +16,7 @@ DATA = Path(__file__).with_name("data")
 
 @pytest.fixture(autouse=True)
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("MPC_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("OVERHEAD_HOME", str(tmp_path / "home"))
     return tmp_path / "home"
 
 

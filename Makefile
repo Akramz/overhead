@@ -11,23 +11,23 @@ install: ## install the project and dev tools
 
 lint: ## check style and formatting
 	@! grep -oE 'https?://[^/"]+' uv.lock | grep -vxE 'https://(pypi\.org|files\.pythonhosted\.org)' || (echo "uv.lock points outside PyPI" && false)
-	uv run ruff check mpc tests bench
-	uv run ruff format --check mpc tests bench
+	uv run ruff check overhead tests bench
+	uv run ruff format --check overhead tests bench
 
 format: ## apply formatting fixes
-	uv run ruff check --fix mpc tests bench
-	uv run ruff format mpc tests bench
+	uv run ruff check --fix overhead tests bench
+	uv run ruff format overhead tests bench
 
 test: ## offline tests
 	uv run pytest
 
 live: ## tests against the live Planetary Computer
-	MPC_LIVE=1 uv run pytest tests/test_live.py
+	OVERHEAD_LIVE=1 uv run pytest tests/test_live.py
 
 bench: ## time agents on bench/tasks.json, 4 runs each (about 16 sessions, $10); LABEL=...
 	uv run python bench/run.py --repeat 4 --jobs 8 --label "$(LABEL)"
 
 catalog: ## rebuild the catalog snapshot that ships in the package
-	uv run python -c "from pathlib import Path; from mpc import catalog; catalog.refresh(None, out=Path('mpc/catalog.json'), log=print)"
+	uv run python -c "from pathlib import Path; from overhead import catalog; catalog.refresh(None, out=Path('overhead/catalog.json'), log=print)"
 
 verify: lint test ## run before handing over changes

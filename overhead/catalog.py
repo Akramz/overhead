@@ -1,5 +1,5 @@
 """The Planetary Computer catalog as one short record per collection: a snapshot ships in the
-package, and `mpc catalog --refresh` writes a newer local copy to `root()/catalog.json` (only
+package, and `overhead catalog --refresh` writes a newer local copy to `root()/catalog.json` (only
 changed collections are rebuilt). Nothing refreshes on its own."""
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ from urllib.parse import parse_qs
 
 import httpx
 
-from mpc.expr import names
-from mpc.http import API, STAC, cached_json, root, write_atomic
+from overhead.expr import names
+from overhead.http import API, STAC, cached_json, root, write_atomic
 
 SNAPSHOT = Path(__file__).with_name("catalog.json")
 COG = "profile=cloud-optimized"
@@ -82,7 +82,8 @@ def digest(c: dict) -> str:
 
 
 def presets(cid: str) -> dict[str, list[str]]:
-    """MPC's render presets as mpc expressions: {"Natural color": ["B04", "B03", "B02"]}."""
+    """The Planetary Computer's render presets as overhead expressions:
+    {"Natural color": ["B04", "B03", "B02"]}."""
     try:
         info = cached_json("GET", f"{API}/data/v1/mosaic/info", params={"collection": cid}, ttl=0)
     except httpx.HTTPError:
@@ -182,8 +183,8 @@ def get(cid: str, cat: dict | None = None) -> dict:
     cols = (cat or load())["collections"]
     if cid not in cols:
         raise ValueError(
-            f"no collection {cid!r}; mpc catalog <words> finds collections, "
-            "mpc catalog --refresh updates the list"
+            f"no collection {cid!r}; overhead catalog <words> finds collections, "
+            "overhead catalog --refresh updates the list"
         )
     return {"id": cid, **cols[cid]}
 

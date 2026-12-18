@@ -1,5 +1,5 @@
 """Band arithmetic for agents: evaluate a whitelisted expression over named band arrays, and
-lay out the text table `mpc read` prints. No predefined indices live here; the agent writes the
+lay out the text table `overhead read` prints. No predefined indices live here; the agent writes the
 formula it wants."""
 
 from __future__ import annotations

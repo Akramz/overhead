@@ -17,10 +17,10 @@ import numpy as np
 from rasterio.transform import Affine
 from rasterio.warp import transform as warp
 
-from mpc import catalog, cog, reader, sheet, stac, store
-from mpc import expr as ex
-from mpc.http import count, root, write_atomic
-from mpc.units import physical
+from overhead import catalog, cog, reader, sheet, stac, store
+from overhead import expr as ex
+from overhead.http import count, root, write_atomic
+from overhead.units import physical
 
 QUADRANTS = "1 top-left, 2 top-right, 3 bottom-left, 4 bottom-right"
 OFFSET = {"1": (0.0, 0.0), "2": (0.5, 0.0), "3": (0.0, 0.5), "4": (0.5, 0.5)}
@@ -51,7 +51,7 @@ def save(v: View) -> None:
 def load(vid: str) -> View:
     path = root() / "views" / f"{vid}.json"
     if not vid.isalnum() or not path.exists():
-        raise ValueError(f"no view {vid!r}; mpc navigate prints the id of each view")
+        raise ValueError(f"no view {vid!r}; overhead navigate prints the id of each view")
     d = json.loads(path.read_text())
     return View(**{**d, "place": tuple(d["place"]), "exprs": tuple(d["exprs"])})
 
@@ -151,7 +151,7 @@ def caption(v: View, coll: dict, g: dict, px: int, mark: bool) -> str:
         f"{size(reader.res_of(g))})"
         + ("" if g["overviews"] else "; no overviews: views read native pixels"),
         f"{reader.how(coll, v.exprs)}; quadrants {QUADRANTS}; ticks every 10 %; {mark}",
-        f"next: {moves}; mpc read <collection> --view {vid} --at X,Y --dates ... reads a spot",
+        f"next: {moves}; overhead read <collection> --view {vid} --at X,Y --dates ... reads a spot",
     ]
     return "\n".join(lines)
 
@@ -162,7 +162,7 @@ def show(v: View) -> tuple[Path, str]:
     if native_px(v, g) < MIN_NATIVE_PX:
         raise ValueError(
             f'path "{v.path}" is under {MIN_NATIVE_PX} native pixels across: '
-            "use mpc read --view ID --at X,Y --buffer METERS"
+            "use overhead read --view ID --at X,Y --buffer METERS"
         )
     png = root() / "views" / f"{ident(v)}.png"
     txt = png.with_suffix(".txt")

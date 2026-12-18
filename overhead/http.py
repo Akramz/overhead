@@ -22,7 +22,7 @@ _client: httpx.Client | None = None
 
 
 def root() -> Path:
-    return Path(os.environ.get("MPC_HOME") or "~/.cache/mpc").expanduser()
+    return Path(os.environ.get("OVERHEAD_HOME") or "~/.cache/overhead").expanduser()
 
 
 def count(kind: str, n: int = 1) -> None:
@@ -34,7 +34,7 @@ def count(kind: str, n: int = 1) -> None:
 def agent() -> str:
     from importlib.metadata import version  # slow to import: only commands that fetch pay it
 
-    return f"mpc-cli/{version('mpc-cli')}"
+    return f"overhead/{version('overhead')}"
 
 
 def client() -> httpx.Client:
